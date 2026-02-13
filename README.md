@@ -54,6 +54,9 @@ python -m fon_stt_gemini --audio /chemin/audio-fon.wav --json --seed 42
 Note: le seed améliore la reproductibilité, sans garantir un déterminisme
 absolu pour tous les modèles et toutes les versions.
 
+Le JSON retourné inclut aussi `detected_destinations` (liste des villes/
+lieux détectés et normalisés en français).
+
 ## Utilisation API HTTP (FastAPI + Swagger)
 
 Lancer l'API localement:
@@ -81,6 +84,8 @@ Exemple de requête transcription:
 curl -X POST 'http://127.0.0.1:8000/transcriptions?with_segments=true&seed=42' \
   -F 'file=@data/fon-audios/clips/fon_clip_01.mp3'
 ```
+
+La réponse API inclut également `detected_destinations`.
 
 Exemple avec un audio déjà téléchargé dans ce repo:
 
@@ -134,6 +139,27 @@ for f in data/fon-audios-transcribed/selected/audio/*.wav; do
   echo "=== $f ==="
   python -m fon_stt_gemini --audio "$f"
 done
+```
+
+## Jeu d'audios Fon orienté destinations (5 clips)
+
+Pour évaluer la détection de destinations/noms de villes en français,
+un jeu de 5 clips transcrits a été extrait de FFSTC-2:
+
+- Audios: `data/fon-destinations-transcribed/selected/audio/`
+- Transcriptions de référence: `data/fon-destinations-transcribed/selected/transcripts/`
+- Manifeste: `data/fon-destinations-transcribed/selected/manifest.csv`
+- Source web: `https://huggingface.co/datasets/GbeBenin/FFSTC-2`
+- Endpoint data utilisé: `https://datasets-server.huggingface.co/rows?dataset=GbeBenin/FFSTC-2&config=default&split=train&offset=0&length=100`
+
+Exemple d'évaluation ciblée:
+
+```bash
+python -m fon_stt_gemini \
+  --audio data/fon-destinations-transcribed/selected/audio/fon_destination_01.wav \
+  --json
+
+cat data/fon-destinations-transcribed/selected/transcripts/fon_destination_01.txt
 ```
 
 ## Utilisation Python
