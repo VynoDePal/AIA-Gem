@@ -1,0 +1,27 @@
+[build-system]
+requires = ['setuptools>=68', 'wheel']
+build-backend = 'setuptools.build_meta'
+
+[project]
+name = 'fon-stt-gemini'
+version = '0.1.0'
+description = 'Transcription audio Fon vers texte Fon avec Gemini 3 Flash'
+readme = 'README.md'
+requires-python = '>=3.10'
+license = { text = 'Proprietary' }
+authors = [
+    { name = 'AIA-Gem' },
+]
+dependencies = [
+    'fastapi>=0.115.0',
+    'uvicorn>=0.30.0',
+    'python-multipart>=0.0.9',
+]
+
+[project.scripts]
+fon-stt = 'fon_stt_gemini.cli:main'
+fon-stt-api = 'fon_stt_gemini.api:main'
+
+[tool.setuptools.packages.find]
+where = ['.']
+include = ['fon_stt_gemini*']
