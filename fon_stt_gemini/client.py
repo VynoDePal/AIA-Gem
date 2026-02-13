@@ -60,6 +60,9 @@ class FonTranscriber:
         parsed = self._extract_json_result(response_payload)
         language = str(parsed.get('language', 'unknown')).strip().lower()
         transcript_fon = str(parsed.get('transcript_fon', '')).strip()
+        detected_destinations = self._parse_destinations(
+            parsed.get('detected_destinations', []),
+        )
 
         if not language:
             language = 'unknown'
@@ -77,6 +80,7 @@ class FonTranscriber:
             request_id=request_id,
             language=language,
             transcript_fon=transcript_fon,
+            detected_destinations=detected_destinations,
             segments=segments,
             mime_type=mime_type,
             audio_bytes=size_bytes,
@@ -407,3 +411,26 @@ class FonTranscriber:
             )
 
         return segments
+
+    def _parse_destinations(self, raw_items: Any) -> list[str]:
+        if not isinstance(raw_items, list):
+            return []
+
+        destinations: list[str] = []
+        seen: set[str] = set()
+        for item in raw_items:
+            if not isinstance(item, str):
+                continue
+
+            value = item.strip()
+            if not value:
+                continue
+
+            normalized_key = value.casefold()
+            if normalized_key in seen:
+                continue
+
+            seen.add(normalized_key)
+            destinations.append(value)
+
+        return destinations
