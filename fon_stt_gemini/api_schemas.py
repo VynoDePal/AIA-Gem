@@ -20,6 +20,11 @@ class TranscriptionResponse(BaseModel):
     request_id: str = Field(description='Identifiant unique de requête')
     language: str = Field(description='Langue détectée, ex: fon ou unknown')
     transcript_fon: str = Field(description='Transcription complète en Fon')
+    detected_destinations: list[str] = Field(
+        description=(
+            'Destinations, villes et lieux détectés, normalisés en français'
+        ),
+    )
     segments: list[TranscriptionSegmentResponse] = Field(
         description='Segments temporels de transcription',
     )
