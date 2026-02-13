@@ -10,11 +10,16 @@ class PromptingTestCase(unittest.TestCase):
         prompt = build_fon_prompt(with_segments=False)
         self.assertIn('Fon', prompt)
         self.assertIn('ISO 639-3: fon', prompt)
+        self.assertIn('detected_destinations', prompt)
+        self.assertIn('en français', prompt)
 
     def test_schema_without_segments(self) -> None:
         schema = build_response_schema(with_segments=False)
         required = schema.get('required', [])
-        self.assertEqual(required, ['language', 'transcript_fon'])
+        self.assertEqual(
+            required,
+            ['language', 'transcript_fon', 'detected_destinations'],
+        )
 
     def test_schema_with_segments(self) -> None:
         schema = build_response_schema(with_segments=True)

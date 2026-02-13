@@ -16,6 +16,7 @@ def build_result() -> TranscriptionResult:
         request_id='req-1',
         language='fon',
         transcript_fon='mido',
+        detected_destinations=['Paris'],
         segments=[
             TranscriptionSegment(
                 start_sec=0.0,
@@ -45,8 +46,15 @@ class ApiTestCase(unittest.TestCase):
 
         openapi_response = self.client.get('/openapi.json')
         self.assertEqual(openapi_response.status_code, 200)
-        paths = openapi_response.json().get('paths', {})
+        openapi_payload = openapi_response.json()
+        paths = openapi_payload.get('paths', {})
         self.assertIn('/transcriptions', paths)
+
+        components = openapi_payload.get('components', {})
+        schemas = components.get('schemas', {})
+        transcription_schema = schemas.get('TranscriptionResponse', {})
+        schema_properties = transcription_schema.get('properties', {})
+        self.assertIn('detected_destinations', schema_properties)
 
     def test_transcriptions_success(self) -> None:
         with patch(
@@ -75,6 +83,7 @@ class ApiTestCase(unittest.TestCase):
         payload = response.json()
         self.assertEqual(payload['language'], 'fon')
         self.assertEqual(payload['transcript_fon'], 'mido')
+        self.assertEqual(payload['detected_destinations'], ['Paris'])
         self.assertEqual(payload['segments'][0]['text'], 'mido')
 
     def test_transcriptions_audio_validation_error(self) -> None:
