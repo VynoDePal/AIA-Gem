@@ -10,6 +10,7 @@ def transcription_result_to_dict(
         'request_id': result.request_id,
         'language': result.language,
         'transcript_fon': result.transcript_fon,
+        'detected_destinations': result.detected_destinations,
         'segments': [
             {
                 'start_sec': segment.start_sec,
