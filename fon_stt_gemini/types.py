@@ -16,6 +16,7 @@ class TranscriptionResult:
     request_id: str
     language: str
     transcript_fon: str
+    detected_destinations: list[str]
     segments: list[TranscriptionSegment]
     mime_type: str
     audio_bytes: int
