@@ -6,10 +6,6 @@ from typing import Any
 
 @dataclass(frozen=True)
 class TranscriptionResult:
-    request_id: str
-    language: str
-    transcript_fon: str
-    mime_type: str
-    audio_bytes: int
-    used_file_api: bool
+    success: bool
+    transcription: str
     raw_response: dict[str, Any]
