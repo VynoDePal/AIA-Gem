@@ -13,7 +13,7 @@ from .audio import validate_audio_file
 from .config import Settings
 from .errors import GeminiApiError, ResponseFormatError
 from .prompting import build_fon_prompt, build_response_schema
-from .types import TranscriptionResult, TranscriptionSegment
+from .types import TranscriptionResult
 
 
 class FonTranscriber:
@@ -30,12 +30,11 @@ class FonTranscriber:
     def transcribe_audio(
         self,
         audio_path: str,
-        with_segments: bool = True,
     ) -> TranscriptionResult:
         path, mime_type, size_bytes = validate_audio_file(audio_path)
         request_id = str(uuid.uuid4())
-        prompt = build_fon_prompt(with_segments=with_segments)
-        schema = build_response_schema(with_segments=with_segments)
+        prompt = build_fon_prompt()
+        schema = build_response_schema()
 
         with path.open('rb') as handle:
             audio_bytes = handle.read()
@@ -60,9 +59,6 @@ class FonTranscriber:
         parsed = self._extract_json_result(response_payload)
         language = str(parsed.get('language', 'unknown')).strip().lower()
         transcript_fon = str(parsed.get('transcript_fon', '')).strip()
-        detected_destinations = self._parse_destinations(
-            parsed.get('detected_destinations', []),
-        )
 
         if not language:
             language = 'unknown'
@@ -72,16 +68,11 @@ class FonTranscriber:
                 'Réponse Gemini invalide: transcript_fon manquant',
             )
 
-        segments = []
-        if with_segments:
-            segments = self._parse_segments(parsed.get('segments', []))
 
         return TranscriptionResult(
             request_id=request_id,
             language=language,
             transcript_fon=transcript_fon,
-            detected_destinations=detected_destinations,
-            segments=segments,
             mime_type=mime_type,
             audio_bytes=size_bytes,
             used_file_api=used_file_api,
@@ -383,54 +374,3 @@ class FonTranscriber:
 
         return text
 
-    def _parse_segments(self, raw_segments: Any) -> list[TranscriptionSegment]:
-        if not isinstance(raw_segments, list):
-            return []
-
-        segments: list[TranscriptionSegment] = []
-        for item in raw_segments:
-            if not isinstance(item, dict):
-                continue
-
-            try:
-                start = float(item.get('start_sec', 0.0))
-                end = float(item.get('end_sec', 0.0))
-            except (TypeError, ValueError):
-                continue
-
-            text = str(item.get('text', '')).strip()
-            if not text:
-                continue
-
-            segments.append(
-                TranscriptionSegment(
-                    start_sec=start,
-                    end_sec=end,
-                    text=text,
-                ),
-            )
-
-        return segments
-
-    def _parse_destinations(self, raw_items: Any) -> list[str]:
-        if not isinstance(raw_items, list):
-            return []
-
-        destinations: list[str] = []
-        seen: set[str] = set()
-        for item in raw_items:
-            if not isinstance(item, str):
-                continue
-
-            value = item.strip()
-            if not value:
-                continue
-
-            normalized_key = value.casefold()
-            if normalized_key in seen:
-                continue
-
-            seen.add(normalized_key)
-            destinations.append(value)
-
-        return destinations

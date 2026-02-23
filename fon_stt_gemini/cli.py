@@ -35,11 +35,6 @@ def build_parser() -> argparse.ArgumentParser:
         help='Chemin du fichier audio à transcrire',
     )
     parser.add_argument(
-        '--no-segments',
-        action='store_true',
-        help='Désactive la sortie segmentée',
-    )
-    parser.add_argument(
         '--json',
         action='store_true',
         help='Affiche la sortie JSON complète',
@@ -64,7 +59,6 @@ def main() -> int:
         transcriber = FonTranscriber(settings)
         result = transcriber.transcribe_audio(
             audio_path=args.audio,
-            with_segments=not args.no_segments,
         )
     except FonSttError as err:
         print(f'Erreur: {err}', file=sys.stderr)
