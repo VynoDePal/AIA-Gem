@@ -9,4 +9,5 @@ data/
 *.csv
 *.mp3
 *.wav
+tests/
 Plan de Documentation.pdf
