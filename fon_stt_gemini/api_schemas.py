@@ -11,14 +11,8 @@ class HealthResponse(BaseModel):
 
 
 class TranscriptionResponse(BaseModel):
-    request_id: str = Field(description='Identifiant unique de requête')
-    language: str = Field(description='Langue détectée, ex: fon ou unknown')
-    transcript_fon: str = Field(description='Transcription complète en Fon')
-    mime_type: str = Field(description='Type MIME normalisé du fichier audio')
-    audio_bytes: int = Field(description='Taille du fichier audio en octets')
-    used_file_api: bool = Field(
-        description='Indique si la Files API Gemini a été utilisée',
-    )
+    success: bool = Field(description='True si transcription réussie, false sinon')
+    transcription: str = Field(description='Transcription complète en Fon')
 
 
 class ErrorContent(BaseModel):
