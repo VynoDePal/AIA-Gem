@@ -69,7 +69,7 @@ def main() -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
 
-    print(result.transcript_fon)
+    print(result.transcription)
     return 0
 
 
