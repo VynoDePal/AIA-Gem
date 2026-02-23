@@ -57,25 +57,18 @@ class FonTranscriber:
             )
 
         parsed = self._extract_json_result(response_payload)
-        language = str(parsed.get('language', 'unknown')).strip().lower()
-        transcript_fon = str(parsed.get('transcript_fon', '')).strip()
+        success = bool(parsed.get('success', False))
+        transcription = str(parsed.get('transcription', '')).strip()
 
-        if not language:
-            language = 'unknown'
-
-        if not transcript_fon:
+        if not transcription:
             raise ResponseFormatError(
-                'Réponse Gemini invalide: transcript_fon manquant',
+                'Réponse Gemini invalide: transcription manquante',
             )
 
 
         return TranscriptionResult(
-            request_id=request_id,
-            language=language,
-            transcript_fon=transcript_fon,
-            mime_type=mime_type,
-            audio_bytes=size_bytes,
-            used_file_api=used_file_api,
+            success=success,
+            transcription=transcription,
             raw_response=response_payload,
         )
 
