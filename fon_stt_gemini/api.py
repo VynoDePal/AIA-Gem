@@ -128,10 +128,6 @@ async def create_transcription(
     file: UploadFile = File(
         description='Fichier audio à transcrire (wav, mp3, aac, ogg, flac, ...)',
     ),
-    with_segments: bool = Query(
-        default=True,
-        description='Retourne les segments temporels si true',
-    ),
     seed: int | None = Query(
         default=None,
         ge=0,
@@ -154,7 +150,6 @@ async def create_transcription(
         transcriber = FonTranscriber(settings=settings)
         result = transcriber.transcribe_audio(
             audio_path=temp_path.as_posix(),
-            with_segments=with_segments,
         )
         return transcription_result_to_dict(result)
     finally:
