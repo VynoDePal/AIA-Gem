@@ -13,12 +13,8 @@ from fon_stt_gemini.types import TranscriptionResult
 
 def build_result() -> TranscriptionResult:
     return TranscriptionResult(
-        request_id='req-1',
-        language='fon',
-        transcript_fon='mido',
-        mime_type='audio/mp3',
-        audio_bytes=10,
-        used_file_api=False,
+        success=True,
+        transcription='mido',
         raw_response={},
     )
 
@@ -66,8 +62,8 @@ class ApiTestCase(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         payload = response.json()
-        self.assertEqual(payload['language'], 'fon')
-        self.assertEqual(payload['transcript_fon'], 'mido')
+        self.assertEqual(payload['success'], True)
+        self.assertEqual(payload['transcription'], 'mido')
 
     def test_transcriptions_audio_validation_error(self) -> None:
         with patch(

@@ -13,14 +13,16 @@ class ClientParsingTestCase(unittest.TestCase):
 
     def test_parse_json_text_plain(self) -> None:
         payload = self.transcriber._parse_json_text(
-            '{"language":"fon","transcript_fon":"mido"}',
+            '{"success":true,"transcription":"mido"}',
         )
-        self.assertEqual(payload['language'], 'fon')
+        self.assertEqual(payload['success'], True)
+        self.assertEqual(payload['transcription'], 'mido')
 
     def test_parse_json_text_markdown(self) -> None:
-        raw = '```json\n{"language":"fon","transcript_fon":"mido"}\n```'
+        raw = '```json\n{"success":true,"transcription":"mido"}\n```'
         payload = self.transcriber._parse_json_text(raw)
-        self.assertEqual(payload['transcript_fon'], 'mido')
+        self.assertEqual(payload['success'], True)
+        self.assertEqual(payload['transcription'], 'mido')
 
     def test_build_generation_config_without_seed(self) -> None:
         config = self.transcriber._build_generation_config(

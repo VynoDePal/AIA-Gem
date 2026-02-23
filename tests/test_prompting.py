@@ -10,14 +10,15 @@ class PromptingTestCase(unittest.TestCase):
         prompt = build_fon_prompt()
         self.assertIn('Fon', prompt)
         self.assertIn('ISO 639-3: fon', prompt)
+        self.assertIn('success', prompt)
 
     def test_schema_structure(self) -> None:
         schema = build_response_schema()
         required = schema.get('required', [])
-        self.assertEqual(required, ['language', 'transcript_fon'])
+        self.assertEqual(required, ['success', 'transcription'])
         properties = schema.get('properties', {})
-        self.assertIn('language', properties)
-        self.assertIn('transcript_fon', properties)
+        self.assertIn('success', properties)
+        self.assertIn('transcription', properties)
 
 
 if __name__ == '__main__':
