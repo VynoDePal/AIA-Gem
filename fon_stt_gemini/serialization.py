@@ -7,10 +7,6 @@ def transcription_result_to_dict(
     result: TranscriptionResult,
 ) -> dict[str, object]:
     return {
-        'request_id': result.request_id,
-        'language': result.language,
-        'transcript_fon': result.transcript_fon,
-        'mime_type': result.mime_type,
-        'audio_bytes': result.audio_bytes,
-        'used_file_api': result.used_file_api,
+        'success': result.success,
+        'transcription': result.transcription,
     }
