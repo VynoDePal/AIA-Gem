@@ -5,7 +5,6 @@ import json
 import time
 import urllib.error
 import urllib.request
-import uuid
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +31,6 @@ class FonTranscriber:
         audio_path: str,
     ) -> TranscriptionResult:
         path, mime_type, size_bytes = validate_audio_file(audio_path)
-        request_id = str(uuid.uuid4())
         prompt = build_fon_prompt()
         schema = build_response_schema()
 
