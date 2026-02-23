@@ -10,26 +10,24 @@ def build_fon_prompt() -> str:
         'et retourne-les en français'
         'N\'invente aucun lieu: en cas de doute, retourne une liste vide. '
         'N\'ajoute aucun commentaire hors JSON. '
-        'Si le contenu n\'est pas en Fon, retourne language="unknown" et '
-        'la meilleure tentative dans transcript_fon.'
-        ' Retourne strictement un JSON conforme au schema avec '
-        'language et transcript_fon.'
+        'Retourne strictement un JSON conforme au schema avec '
+        'success (true si transcription réussie) et transcription.'
     )
 
 
 def build_response_schema() -> dict[str, object]:
     properties: dict[str, object] = {
-        'language': {
-            'type': 'STRING',
-            'description': 'Code langue détecté. Utiliser fon ou unknown.',
+        'success': {
+            'type': 'BOOLEAN',
+            'description': 'True si transcription réussie, false sinon.',
         },
-        'transcript_fon': {
+        'transcription': {
             'type': 'STRING',
             'description': 'Transcription texte en langue Fon.',
         },
     }
 
-    required = ['language', 'transcript_fon']
+    required = ['success', 'transcription']
 
     return {
         'type': 'OBJECT',
