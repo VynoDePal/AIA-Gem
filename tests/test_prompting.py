@@ -7,24 +7,17 @@ from fon_stt_gemini.prompting import build_fon_prompt, build_response_schema
 
 class PromptingTestCase(unittest.TestCase):
     def test_prompt_mentions_fon(self) -> None:
-        prompt = build_fon_prompt(with_segments=False)
+        prompt = build_fon_prompt()
         self.assertIn('Fon', prompt)
         self.assertIn('ISO 639-3: fon', prompt)
-        self.assertIn('detected_destinations', prompt)
-        self.assertIn('en français', prompt)
 
-    def test_schema_without_segments(self) -> None:
-        schema = build_response_schema(with_segments=False)
+    def test_schema_structure(self) -> None:
+        schema = build_response_schema()
         required = schema.get('required', [])
-        self.assertEqual(
-            required,
-            ['language', 'transcript_fon', 'detected_destinations'],
-        )
-
-    def test_schema_with_segments(self) -> None:
-        schema = build_response_schema(with_segments=True)
-        required = schema.get('required', [])
-        self.assertIn('segments', required)
+        self.assertEqual(required, ['language', 'transcript_fon'])
+        properties = schema.get('properties', {})
+        self.assertIn('language', properties)
+        self.assertIn('transcript_fon', properties)
 
 
 if __name__ == '__main__':

@@ -13,10 +13,7 @@ class ClientParsingTestCase(unittest.TestCase):
 
     def test_parse_json_text_plain(self) -> None:
         payload = self.transcriber._parse_json_text(
-            (
-                '{"language":"fon","transcript_fon":"mido",'
-                '"detected_destinations":["Cotonou"]}'
-            ),
+            '{"language":"fon","transcript_fon":"mido"}',
         )
         self.assertEqual(payload['language'], 'fon')
 
@@ -40,11 +37,6 @@ class ClientParsingTestCase(unittest.TestCase):
         )
         self.assertEqual(config['seed'], 123)
 
-    def test_parse_destinations_deduplicates(self) -> None:
-        parsed = self.transcriber._parse_destinations(
-            ['Cotonou', 'cotonou', ' Porto-Novo ', '', None],
-        )
-        self.assertEqual(parsed, ['Cotonou', 'Porto-Novo'])
 
 
 if __name__ == '__main__':

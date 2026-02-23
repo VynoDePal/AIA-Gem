@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from fon_stt_gemini.api import app
 from fon_stt_gemini.config import Settings
 from fon_stt_gemini.errors import AudioValidationError, GeminiApiError
-from fon_stt_gemini.types import TranscriptionResult, TranscriptionSegment
+from fon_stt_gemini.types import TranscriptionResult
 
 
 def build_result() -> TranscriptionResult:
@@ -16,14 +16,6 @@ def build_result() -> TranscriptionResult:
         request_id='req-1',
         language='fon',
         transcript_fon='mido',
-        detected_destinations=['Paris'],
-        segments=[
-            TranscriptionSegment(
-                start_sec=0.0,
-                end_sec=1.2,
-                text='mido',
-            ),
-        ],
         mime_type='audio/mp3',
         audio_bytes=10,
         used_file_api=False,
@@ -50,12 +42,6 @@ class ApiTestCase(unittest.TestCase):
         paths = openapi_payload.get('paths', {})
         self.assertIn('/transcriptions', paths)
 
-        components = openapi_payload.get('components', {})
-        schemas = components.get('schemas', {})
-        transcription_schema = schemas.get('TranscriptionResponse', {})
-        schema_properties = transcription_schema.get('properties', {})
-        self.assertIn('detected_destinations', schema_properties)
-
     def test_transcriptions_success(self) -> None:
         with patch(
             'fon_stt_gemini.api.get_settings',
@@ -67,7 +53,6 @@ class ApiTestCase(unittest.TestCase):
             response = self.client.post(
                 '/transcriptions',
                 params={
-                    'with_segments': 'true',
                     'seed': '42',
                 },
                 files={
@@ -83,8 +68,6 @@ class ApiTestCase(unittest.TestCase):
         payload = response.json()
         self.assertEqual(payload['language'], 'fon')
         self.assertEqual(payload['transcript_fon'], 'mido')
-        self.assertEqual(payload['detected_destinations'], ['Paris'])
-        self.assertEqual(payload['segments'][0]['text'], 'mido')
 
     def test_transcriptions_audio_validation_error(self) -> None:
         with patch(
